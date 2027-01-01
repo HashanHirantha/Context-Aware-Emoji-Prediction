@@ -1,8 +1,35 @@
-﻿data/raw/*
+# Datasets & embeddings (keep large binary files out of Git)
+data/raw/*
 data/processed/*
+embeddings/*
+models/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+!embeddings/.gitkeep
+!models/.gitkeep
+
+# Model weights & data artifacts
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+*.npy
+*.parquet
+*.zip
+
+# Python & virtual environments
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter & notebooks
 .ipynb_checkpoints/
+
+# Secrets & OS
+.env
+.DS_Store
+Thumbs.db

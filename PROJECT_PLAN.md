@@ -1,8 +1,8 @@
-# 📰 NLP Fake News Detector — Project Plan (5‑Member Team)
+# 🎯 Context-Aware Emoji Prediction — Project Plan (5‑Member Team)
 
-**Goal:** Train a deep learning model that reads a news headline or short article and classifies it as **Reliable (0)** or **Misleading (1)**, using TensorFlow/Keras with a `TextVectorization` → `Embedding` → Sequential network. Then package it as a small demo app.
+**Goal:** Build and compare NLP models—from classical baselines to fine-tuned Transformers—that analyze sentence tone and context to recommend the **Top‑3 most fitting emojis** (20 classes). Package the best model into an interactive chat-style web app with word-level explainability.
 
-**Duration:** 6 weeks (3 two‑week sprints) · **Team size:** 5 · **Repo:** `NLP-Fake-News-Detector`
+**Duration:** 6 weeks (3 two‑week sprints) · **Team size:** 5 · **Repo:** `NLP-Emoji-Predictor`
 
 ---
 
@@ -10,59 +10,36 @@
 
 | Item | Decision |
 |---|---|
-| Problem type | Binary text classification |
-| Input | Headline (`title`) and/or short article text (`text`, truncated) |
-| Output | Probability of "misleading" + label (threshold 0.5, tunable) |
-| Framework | Python 3.10+, TensorFlow 2.x / Keras, pandas, scikit-learn, matplotlib |
-| Primary dataset | Kaggle **Fake and Real News Dataset** (ISOT) — `clmentbisaillon/fake-and-real-news-dataset` (~44k articles) |
-| Secondary / generalization dataset | Kaggle **WELFake** (`saurabhshahane/fake-news-classification`) or **LIAR** (short political statements) |
-| Demo | Streamlit (or Gradio) web app: paste text → get prediction + confidence |
-| Success criteria | ≥ 90% accuracy and ≥ 0.90 F1 on the *cleaned* test set; results reported on a second dataset to show generalization honestly |
+| Problem type | Multi-class text classification (20 emoji classes) |
+| Input | Short sentence / chat message (optional stretch: `[Prev Msg] [SEP] [Curr Msg]`) |
+| Output | Top‑3 predicted emojis + confidence scores + word-level attribution |
+| Framework | Python 3.10+, PyTorch, Hugging Face (`transformers`, `datasets`), `scikit-learn`, `captum` / `lime` |
+| Primary dataset | **TweetEval (`emoji`)** via Hugging Face (`cardiffnlp/tweet_eval`, subset `emoji`) — 45k train / 5k val / 50k test |
+| Secondary / stress-test set | Small manually curated conversational set (~100–200 samples covering sarcasm, negation, and multi-turn replies) |
+| Demo | Streamlit web app: chat-style input → Top‑3 emoji suggestions + highlighted trigger words |
+| Success criteria | Beat TF‑IDF baseline by a clear margin on **Macro‑F1** and **Top‑3 Accuracy**; honest error analysis on sarcasm & class imbalance |
 
-> ⚠️ **Known dataset trap (everyone must know this):** In the ISOT dataset, almost every *real* article begins with `"WASHINGTON (Reuters) -"` or similar, and the `subject` column differs between classes. A model can reach ~99% by learning these shortcuts instead of language. We **must strip the Reuters/location prefix, drop `subject`/`date`, and remove duplicates** before training — otherwise results are meaningless.
+> ⚠️ **Key domain realities (everyone must know these):**
+> 1. **Severe class imbalance:** ❤️ (`0`) and 😍 (`1`) make up a huge share of the dataset, while rarer emojis are easily ignored. Standard accuracy is misleading—we **must** optimize and report **Macro‑F1** and **Top‑3 / Top‑5 Accuracy**, and test **Class-Weighted Cross-Entropy / Focal Loss**.
+> 2. **Subjectivity:** Multiple emojis can be valid for the same sentence (e.g., `"That exam destroyed me"` → 😭, 💀, 🫠). Top‑1 accuracy around 35–45% is normal for 20 classes; Top‑3 accuracy is the realistic user-facing metric.
+> 3. **No pre-fine-tuned shortcuts:** Use base checkpoints (e.g., `cardiffnlp/twitter-roberta-base`), **never** a checkpoint already fine-tuned on TweetEval emoji.
 
 ---
 
-## 2. Model Architecture (Baseline)
+## 2. Model Architecture Ladder (Planned Experiments)
 
-```python
-import tensorflow as tf
-from tensorflow.keras import layers
+To justify deep learning and demonstrate systematic experimentation, we will benchmark four paradigms on the exact same splits:
 
-VOCAB_SIZE = 20_000
-SEQ_LEN    = 200      # tokens per sample (use ~30 for headline-only)
-EMBED_DIM  = 128
+| Stage | Model | Purpose |
+|---|---|---|
+| **1. Classical Baseline** | TF‑IDF (word + char n‑grams) + Logistic Regression / Linear SVM | Proves bag-of-words struggles with negation, sarcasm, and sentence tone |
+| **2. Scratch Deep Learning** | `Embedding` (GloVe 100d) → `Bidirectional(LSTM(128))` → `Dropout` → `Linear(20)` | Measures the gain from word order without pre-training |
+| **3. General-Domain Transformer** | Fine-tuned **ModernBERT** (`answerdotai/ModernBERT-base`) or **DeBERTa-v3-base** | Strong modern encoder for nuanced sentence semantics |
+| **4. Social-Domain Transformer** | Fine-tuned `cardiffnlp/twitter-roberta-base` | Tests whether social-media pre-training outperforms general-English encoders |
 
-vectorizer = layers.TextVectorization(
-    max_tokens=VOCAB_SIZE,
-    output_mode="int",
-    output_sequence_length=SEQ_LEN,
-    standardize="lower_and_strip_punctuation",
-)
-vectorizer.adapt(train_texts)          # adapt ONLY on training data
-
-model = tf.keras.Sequential([
-    tf.keras.Input(shape=(1,), dtype=tf.string),
-    vectorizer,
-    layers.Embedding(VOCAB_SIZE, EMBED_DIM, mask_zero=True),
-    layers.GlobalAveragePooling1D(),
-    layers.Dense(64, activation="relu"),
-    layers.Dropout(0.5),
-    layers.Dense(1, activation="sigmoid"),
-])
-
-model.compile(optimizer="adam",
-              loss="binary_crossentropy",
-              metrics=["accuracy", tf.keras.metrics.Precision(),
-                       tf.keras.metrics.Recall(), tf.keras.metrics.AUC()])
-```
-
-**Planned experiments (improvements over baseline):**
-1. `Bidirectional(LSTM(64))` instead of pooling
-2. `Conv1D(128, 5) + GlobalMaxPooling1D`
-3. Pre‑trained GloVe embeddings (frozen → fine‑tuned)
-4. Headline‑only vs. headline + text input
-5. Classical baseline for comparison: TF‑IDF + Logistic Regression
+**Optional Team Twist (Week 4–5 stretch goal — pick one):**
+*   **Few-Shot Style Adaptation (SetFit):** Allow a user in the demo app to provide 8–16 examples of their own chatting style to personalize emoji predictions on the fly.
+*   **Multi-Turn Context Stress Test:** Evaluate how prepending a previous message (`[Prev] [SEP] [Curr]`) changes predictions on ambiguous replies like `"Nice."` or `"Wait what"`.
 
 ---
 
@@ -70,94 +47,90 @@ model.compile(optimizer="adam",
 
 ```mermaid
 flowchart LR
-    M1["M1 Data Engineer<br/>dataset + cleaning + splits"] --> M2["M2 NLP Preprocessing<br/>TextVectorization + tf.data"]
-    M2 --> M3["M3 Model Engineer<br/>architecture + training"]
-    M3 --> M4["M4 Evaluation Lead<br/>metrics + error analysis"]
-    M3 --> M5["M5 Deployment and PM<br/>app + integration + report"]
+    M1["M1 Data & EDA Lead<br/>TweetEval + cleaning + stress set"] --> M2["M2 NLP Preprocessing<br/>tokenizers + DataLoaders + class weights"]
+    M2 --> M3["M3 Model Engineer<br/>BiLSTM + Transformers + training"]
+    M3 --> M4["M4 Evaluation & XAI Lead<br/>TF-IDF baseline + metrics + LIME/IG"]
+    M3 --> M5["M5 Deployment & PM<br/>Streamlit app + CI + report"]
     M4 --> M5
     M4 -. feedback .-> M1
     M4 -. feedback .-> M3
 ```
 
 ### 👤 Member 1 — Data Engineer & EDA Lead
-**Owns:** Everything from Kaggle to clean, split CSV files.
+**Owns:** Dataset acquisition, cleaning, class-imbalance analysis, and the conversational stress-test set.
 
 | Task | Details |
 |---|---|
-| Dataset acquisition | Set up Kaggle API (`kaggle.json`), write `src/data/download.py` to fetch ISOT + secondary dataset reproducibly |
-| Merging & labeling | Combine `Fake.csv` (label 1) and `True.csv` (label 0); unify schema: `title, text, label` |
-| Cleaning | Remove duplicates & empty rows, strip `"CITY (Reuters) -"` prefixes, URLs, HTML, Twitter handles; drop `subject`, `date` |
-| EDA | Class balance, text length distribution, top words per class, word clouds → `notebooks/01_eda.ipynb` |
-| Splitting | Stratified 70 / 15 / 15 train/val/test with fixed `random_state=42`; save to `data/processed/` |
-| Leakage check | Verify no duplicate titles across splits; document shortcut features found |
+| Dataset acquisition | Write `src/data/download.py` to pull `cardiffnlp/tweet_eval` (`emoji`) reproducibly and save local splits |
+| Text cleaning | Normalize `@user` handles, strip URLs, handle repeated characters (e.g., `"soooo"`), remove exact duplicates & empty strings |
+| EDA | Class distribution bar chart (20 emojis), sentence length percentiles, top n‑grams per emoji, punctuation/capitalization patterns → `notebooks/01_eda.ipynb` |
+| Imbalance stats | Compute class frequencies and inverse-frequency class weights for M2/M3 |
+| Stress-test set | Curate 100–200 challenging chat-style sentences (sarcasm, negation, slang, ambiguous replies) for M4's robustness testing |
 
-**Deliverables:** `download.py`, `clean.py`, `split.py`, EDA notebook, `data/processed/{train,val,test}.csv`, *Data Card* (dataset description, sources, limitations).
+**Deliverables:** `download.py`, `clean.py`, EDA notebook, `data/processed/{train,val,test}.parquet`, `data/stress_test.csv`, *Data Card*.
 
 ---
 
 ### 👤 Member 2 — NLP Preprocessing & Input Pipeline Engineer
-**Owns:** Turning text into tensors efficiently and consistently.
+**Owns:** Turning raw text into clean, reproducible PyTorch `DataLoader`s for both scratch DL and Transformer models.
 
 | Task | Details |
 |---|---|
-| Text standardization | Custom standardize function (lowercase, remove punctuation/numbers, optional stopword handling) usable *inside* the TF graph |
-| TextVectorization | Tune `max_tokens` (10k / 20k / 50k) and `output_sequence_length` (based on length percentiles from M1's EDA, e.g. 95th percentile) |
-| tf.data pipeline | `tf.data.Dataset.from_tensor_slices` → shuffle → batch(64) → cache → prefetch(AUTOTUNE) |
-| Input variants | Build pipelines for: headline‑only, text‑only (truncated), headline + text concatenated |
-| Vocabulary export | Save vocabulary & vectorizer config so the deployed model uses the identical preprocessing |
-| Pre‑trained embeddings | Download GloVe (100d), build embedding matrix aligned to the vocabulary for M3 |
+| Vocabulary & GloVe | Build vocabulary (`vocab.json`) and aligned GloVe 100d embedding matrix (`.npy`) for M3's BiLSTM |
+| Transformer tokenization | Build Hugging Face tokenizer pipelines (`AutoTokenizer`) with dynamic padding (`DataCollatorWithPadding`) and truncation tuned to M1's 95th length percentile |
+| DataLoaders | Fast PyTorch `Dataset` + `DataLoader` factory supporting `mode="lstm"` and `mode="transformer"` |
+| Imbalance handling | Implement `WeightedRandomSampler` and class-weight tensor utilities for loss functions |
+| Config consistency | Save tokenizer & preprocessing configs so inference in M5 matches training identically |
 
-**Deliverables:** `src/features/preprocess.py`, `src/features/pipeline.py`, `vocab.txt`, GloVe embedding matrix (`.npy`), short doc on chosen hyper‑parameters and why.
+**Deliverables:** `src/features/preprocess.py`, `src/features/dataloaders.py`, `embeddings/glove_matrix.npy`, preprocessing design doc.
 
 ---
 
 ### 👤 Member 3 — Model Architecture & Training Engineer
-**Owns:** Building, training, and tuning the neural networks.
+**Owns:** Implementing, training, and tuning the BiLSTM and Transformer models.
 
 | Task | Details |
 |---|---|
-| Baseline model | Implement the Sequential model from Section 2 in `src/models/build.py` |
-| Training script | `src/models/train.py` with config file (YAML/JSON) for hyper‑parameters; callbacks: `EarlyStopping`, `ModelCheckpoint`, `ReduceLROnPlateau`, `TensorBoard` |
-| Experiments | Run the 5 planned variants (pooling, BiLSTM, Conv1D, GloVe, input variants) |
-| Hyper‑parameter tuning | Embedding dim, dropout, learning rate, batch size (optionally KerasTuner) |
-| Experiment tracking | Log every run (params + val metrics) to `experiments/results.csv` (or MLflow / Weights & Biases) |
-| Model export | Save best model as `models/best_model.keras` — **end‑to‑end** (accepts raw strings) |
+| Scratch DL model | Implement BiLSTM + GloVe classifier in `src/models/bilstm.py` |
+| Transformer training | Fine-tune ModernBERT/DeBERTa-v3 and `twitter-roberta-base` using Hugging Face `Trainer` or clean PyTorch loop (`src/models/train.py`) |
+| Loss ablations | Compare standard Cross-Entropy vs. Class-Weighted Cross-Entropy vs. Focal Loss |
+| Hyper-parameter tuning | Learning rate (`2e-5` to `5e-5` for Transformers), warmup ratio, weight decay, dropout, batch size, early stopping on validation Macro‑F1 |
+| Experiment tracking | Log all runs (model, loss, hyper-params, val Top‑1/Top‑3/Macro‑F1) to `experiments/results.csv` (or W&B) |
+| Model export | Save best model + tokenizer to `models/best_model/` for M4 and M5 |
 
-**Deliverables:** model + training code, training curves (loss/accuracy), experiment log, saved best model.
+**Deliverables:** Model & training scripts, training curves, experiment log, saved best model checkpoint.
 
 ---
 
-### 👤 Member 4 — Evaluation, Error Analysis & Responsible AI Lead
-**Owns:** Proving whether the model actually works — and where it fails.
+### 👤 Member 4 — Evaluation, Error Analysis & Explainability Lead
+**Owns:** Classical baseline, rigorous multi-class evaluation, explainability, and Responsible AI analysis.
 
 | Task | Details |
 |---|---|
-| Classical baseline | TF‑IDF + Logistic Regression (scikit‑learn) as a reference point the DL model must beat |
-| Metrics | Accuracy, Precision, Recall, F1, ROC‑AUC, PR curve, confusion matrix on the **held‑out test set only** |
-| Threshold tuning | Choose decision threshold on validation set (e.g. maximize F1 or favour recall) |
-| Error analysis | Inspect 50+ false positives / false negatives; categorize error types (satire, opinion pieces, short headlines, etc.) |
-| Shortcut / robustness tests | Test with Reuters prefix re‑added vs. removed; paraphrased headlines; cross‑dataset test on WELFake/LIAR |
-| Explainability | Word‑level importance (e.g. LIME or occlusion) for sample predictions |
-| Ethics section | Limitations, bias (political topic skew, time period 2015–2018), misuse risks, "not a fact‑checker" disclaimer |
+| Classical baseline | TF‑IDF (unigrams + bigrams) + Logistic Regression & Linear SVM (`src/evaluation/baseline_tfidf.py`) |
+| Metrics suite | **Macro‑F1**, **Weighted‑F1**, **Top‑1**, **Top‑3**, and **Top‑5 Accuracy**, plus per-class F1 and 20×20 confusion matrix on the **held-out test set** |
+| Error analysis | Inspect 50+ misclassifications; group by failure mode (sarcasm, negation, cultural slang, near-synonym emojis like 😂 vs. 🤣 or ❤️ vs. 😍) |
+| Stress testing | Evaluate all models on M1's curated chat/sarcasm stress-test set |
+| Explainability | Implement word-level attribution (LIME or Captum Integrated Gradients) showing which tokens drove the top emoji |
+| Ethics & Limitations | Document demographic/generational emoji drift (e.g., 💀 = laughing), cultural bias, and Twitter-vs-DM domain gap |
 
-**Deliverables:** `src/evaluation/evaluate.py`, `notebooks/03_error_analysis.ipynb`, metrics table comparing all models, plots, *Model Card*.
+**Deliverables:** `src/evaluation/evaluate.py`, `src/evaluation/explain.py`, `notebooks/03_error_analysis.ipynb`, comparison tables/plots, *Model Card*.
 
 ---
 
 ### 👤 Member 5 — Deployment, Integration & Project Manager
-**Owns:** Repo health, integration, the demo app, and the final report/presentation.
+**Owns:** Repo hygiene, CI, inference wrapper, interactive Streamlit app, and final presentation/report assembly.
 
 | Task | Details |
 |---|---|
-| Project management | Set up GitHub Projects/Trello board, run weekly stand‑ups, track milestones below |
-| Repo setup | Folder structure, `requirements.txt`, `.gitignore` (exclude data & models), branch protection, PR template |
-| CI | GitHub Actions: lint (`flake8`/`black`) + smoke tests (`pytest`) on every PR |
-| Inference module | `src/predict.py` — load `best_model.keras`, `predict(text) -> {label, confidence}` |
-| Demo app | Streamlit app (`app/app.py`): text box, prediction, confidence bar, example headlines, disclaimer |
-| Packaging | Optional Dockerfile; deploy to Streamlit Community Cloud / Hugging Face Spaces |
-| Documentation | `README.md` (setup, how to train, how to run app), final report, presentation slides, demo video |
+| Project management | GitHub Projects/Trello board, twice-weekly stand‑ups, milestone tracking |
+| Repo & CI | Folder structure, `requirements.txt`, `.gitignore` (exclude weights/data), PR template, GitHub Actions (`ruff`/`black` + `pytest`) |
+| Inference module | `src/predict.py` — `predict(text, top_k=3)` returning emojis, probabilities, and optional token attributions |
+| Demo app | Streamlit app (`app/app.py`): chat-style input box, Top‑3 clickable emoji suggestions, confidence bars, highlighted trigger words, example prompts |
+| Deployment | Deploy to Hugging Face Spaces or Streamlit Community Cloud |
+| Documentation | `README.md`, final report integration, presentation slides, demo video |
 
-**Deliverables:** working app, CI pipeline, README, final report & slides.
+**Deliverables:** Working deployed app, CI pipeline, README, final report & slides.
 
 ---
 
@@ -165,63 +138,62 @@ flowchart LR
 
 | Week | M1 Data | M2 Preprocessing | M3 Model | M4 Evaluation | M5 Deploy/PM |
 |---|---|---|---|---|---|
-| **1** | Kaggle setup, download, merge | Study TextVectorization, draft standardize fn | Prototype baseline on raw sample | Define metrics, build TF‑IDF baseline plan | Repo, board, env, CI skeleton |
-| **2** | Cleaning, leakage removal, EDA, splits ✅ | Vectorizer tuning, tf.data pipeline ✅ | Baseline training script | TF‑IDF + LogReg baseline results | `predict.py` stub, README v1 |
-| **3** | Secondary dataset cleaning | Input variants, GloVe matrix | Baseline trained on clean data ✅ | Evaluate baseline, first error analysis | Streamlit skeleton with dummy model |
-| **4** | Support M4 with data fixes | Support M3, pipeline optimizations | BiLSTM / Conv1D / GloVe experiments | Cross‑dataset & robustness tests | Integrate real model into app |
-| **5** | Data card, help with report | Preprocessing doc, unit tests | Hyper‑parameter tuning, export best model ✅ | Final metrics, explainability, model card ✅ | Deploy app, end‑to‑end testing ✅ |
-| **6** | Report: data section | Report: preprocessing section | Report: modeling section | Report: results & ethics section | Assemble report, slides, demo video, rehearsal 🎤 |
+| **1** | Download TweetEval, initial EDA | Design tokenizers & DataLoader contract | Prototype BiLSTM on sample | Define metrics, plan TF‑IDF baseline | Repo, board, env, CI skeleton |
+| **2** | Cleaning, class weights, EDA notebook ✅ | GloVe matrix + DataLoaders ready ✅ | BiLSTM training script | TF‑IDF + LogReg/SVM baseline results ✅ | `predict.py` stub, README v1 |
+| **3** | Curate sarcasm/chat stress-test set | Transformer DataLoaders + dynamic padding | Train BiLSTM + first Transformer ✅ | Evaluate BiLSTM & Transformer, first error analysis | Streamlit chat UI with dummy model |
+| **4** | Support M4 with stress-test refinements | Support loss/sampler ablations | `twitter-roberta-base` + loss ablations | Stress-test eval + LIME/IG explainability | Integrate real model + XAI into app |
+| **5** | Data Card, report data section | Unit tests, preprocessing doc | Final tuning, export `best_model` ✅ | Final test metrics, Model Card ✅ | Deploy app, end-to-end testing ✅ |
+| **6** | Report: Data & EDA | Report: Preprocessing | Report: Modeling & Ablations | Report: Results, XAI & Ethics | Assemble report, slides, demo rehearsal 🎤 |
 
 ### Milestones
 
 | # | Milestone | Due | Owner(s) |
 |---|---|---|---|
-| M‑1 | Clean, split dataset committed | End of Week 2 | M1 |
-| M‑2 | Input pipeline + baseline model trained | End of Week 3 | M2, M3 |
-| M‑3 | All experiments done, best model chosen | End of Week 5 | M3, M4 |
-| M‑4 | App deployed with best model | End of Week 5 | M5 |
-| M‑5 | Final report, slides, demo | End of Week 6 | All |
+| M‑1 | Clean dataset, EDA, and TF‑IDF baseline complete | End of Week 2 | M1, M4 |
+| M‑2 | DataLoaders + BiLSTM & first Transformer trained | End of Week 3 | M2, M3 |
+| M‑3 | All ablations done, best model & XAI finalized | End of Week 5 | M3, M4 |
+| M‑4 | Deployed Streamlit app with live Top‑3 + XAI | End of Week 5 | M5 |
+| M‑5 | Final report, slides, live demo | End of Week 6 | All |
 
 ---
 
 ## 5. Interfaces Between Members (Contracts)
 
-Agree on these early so people can work in parallel:
-
 | From → To | Artifact | Format |
 |---|---|---|
-| M1 → M2, M3, M4 | `data/processed/train.csv`, `val.csv`, `test.csv` | Columns: `title, text, label` (0 = reliable, 1 = misleading) |
-| M2 → M3 | `get_datasets(input_mode, batch_size)` function + `build_vectorizer()` | Returns `tf.data.Dataset` of `(string, int)` |
-| M2 → M3 | `embeddings/glove_matrix.npy` | shape `(VOCAB_SIZE, 100)` |
-| M3 → M4, M5 | `models/best_model.keras` | Accepts raw string tensor, outputs probability |
-| M4 → M5 | `reports/metrics.json`, plots in `reports/figures/` | JSON + PNG |
-| M5 → all | `src/predict.py::predict(text)` | `{"label": "Misleading", "confidence": 0.93}` |
+| M1 → M2, M3, M4 | `data/processed/{train,val,test}.parquet` | Columns: `text` (str), `label` (int `0..19`) |
+| M1 → M2, M3 | `data/processed/class_weights.json` | Mapping `{label_id: float_weight}` + `id2emoji` map |
+| M2 → M3 | `get_dataloaders(mode, batch_size)` | Returns `(train_loader, val_loader, test_loader)` |
+| M3 → M4, M5 | `models/best_model/` | Saved HF model + tokenizer (or TorchScript/state_dict) |
+| M4 → M5 | `src/evaluation/explain.py::explain(text)` | Returns `[(token, importance_score), ...]` |
+| M5 → all | `src/predict.py::predict(text, top_k=3)` | `[{"emoji": "🔥", "label": 12, "prob": 0.64}, ...]` |
 
 ---
 
 ## 6. Repository Structure
 
 ```
-NLP-Fake-News-Detector/
+NLP-Emoji-Predictor/
 ├── data/
-│   ├── raw/                 # Kaggle downloads (git-ignored)
-│   └── processed/           # train/val/test CSVs (git-ignored or DVC)
+│   ├── raw/                     # HF cache / raw downloads (git-ignored)
+│   ├── processed/               # train/val/test parquet + class_weights.json
+│   └── stress_test.csv          # Curated sarcasm/chat test cases (M1)
 ├── notebooks/
-│   ├── 01_eda.ipynb                 (M1)
-│   ├── 02_model_experiments.ipynb   (M3)
-│   └── 03_error_analysis.ipynb      (M4)
+│   ├── 01_eda.ipynb                     (M1)
+│   ├── 02_model_experiments.ipynb       (M3)
+│   └── 03_error_analysis.ipynb          (M4)
 ├── src/
-│   ├── data/        download.py, clean.py, split.py        (M1)
-│   ├── features/    preprocess.py, pipeline.py             (M2)
-│   ├── models/      build.py, train.py, config.yaml        (M3)
-│   ├── evaluation/  evaluate.py, baseline_tfidf.py         (M4)
-│   └── predict.py                                          (M5)
-├── app/app.py                                              (M5)
-├── models/                  # saved .keras models (git-ignored)
-├── experiments/results.csv                                 (M3)
-├── reports/figures/, metrics.json, final_report.md         (M4, M5)
-├── tests/                                                  (all)
-├── requirements.txt, .gitignore, README.md                 (M5)
+│   ├── data/        download.py, clean.py                      (M1)
+│   ├── features/    preprocess.py, dataloaders.py              (M2)
+│   ├── models/      bilstm.py, train.py, config.yaml           (M3)
+│   ├── evaluation/  baseline_tfidf.py, evaluate.py, explain.py (M4)
+│   └── predict.py                                              (M5)
+├── app/app.py                                                  (M5)
+├── models/                      # saved checkpoints (git-ignored)
+├── experiments/results.csv                                     (M3)
+├── reports/figures/, metrics.json, final_report.md             (M4, M5)
+├── tests/                                                      (all)
+├── requirements.txt, .gitignore, README.md                     (M5)
 └── PROJECT_PLAN.md
 ```
 
@@ -229,12 +201,11 @@ NLP-Fake-News-Detector/
 
 ## 7. Collaboration Workflow
 
-- **Branching:** `main` (protected) ← `dev` ← feature branches `m1/cleaning`, `m3/bilstm`, etc.
-- **Pull requests:** every PR needs **1 reviewer** from another member + passing CI.
-- **Meetings:** 15‑min stand‑up twice a week; 1‑hour sprint review/planning every 2 weeks.
-- **Communication:** one group channel (Discord/WhatsApp/Slack) + GitHub Issues for tasks.
-- **Reproducibility:** fixed seeds (`tf.random.set_seed(42)`, `np.random.seed(42)`), pinned `requirements.txt`, configs in YAML.
-- **Compute:** Google Colab / Kaggle Notebooks (free GPU) for training; models shared via Google Drive or GitHub Releases.
+- **Branching:** `main` (protected) ← `dev` ← feature branches (`m1/eda`, `m3/roberta`, etc.).
+- **Pull requests:** Every PR requires **1 peer review** + passing CI (`ruff` + `pytest`).
+- **Meetings:** Two 15‑min stand‑ups per week; one 1‑hour sprint review every 2 weeks.
+- **Reproducibility:** Fixed seeds (`torch.manual_seed(42)`, `np.random.seed(42)`), pinned `requirements.txt`, YAML configs.
+- **Compute:** Google Colab / Kaggle Notebooks (free T4/P100 GPU) for Transformer fine-tuning; checkpoints shared via Hugging Face Hub (private repo) or Google Drive.
 
 ---
 
@@ -242,27 +213,26 @@ NLP-Fake-News-Detector/
 
 | Risk | Impact | Mitigation | Owner |
 |---|---|---|---|
-| Shortcut learning (Reuters prefix, subject column) gives fake 99% accuracy | High | Strip prefixes, drop metadata, robustness tests | M1, M4 |
-| Model doesn't generalize to new news sources | High | Cross‑dataset evaluation, report honestly, mix datasets | M4 |
-| Overfitting | Medium | Dropout, EarlyStopping, validation monitoring | M3 |
-| Train/serve preprocessing mismatch | Medium | Keep `TextVectorization` **inside** the saved model | M2, M3 |
-| Member blocked waiting on another | Medium | Interface contracts (Section 5) + dummy data/stub models early | M5 |
-| Limited GPU | Low | Small models train fine on CPU; use Colab/Kaggle GPU | M3 |
+| Model collapses to predicting only ❤️ / 😍 | High | Track Macro‑F1 (not accuracy), use Class-Weighted CE or Focal Loss | M3, M4 |
+| Top‑1 accuracy looks low (~40%) to graders | Medium | Frame around Top‑3 Accuracy + Macro‑F1 from day 1; explain emoji subjectivity | M4, M5 |
+| Slow Transformer inference in Streamlit | Medium | Use `onnxruntime` or FP16/dynamic quantization, or cache model with `@st.cache_resource` | M5 |
+| Twitter-to-Chat domain gap | Medium | Test honestly on curated chat/sarcasm stress set and document limitations | M1, M4 |
+| GPU quota limits on Colab | Medium | Prototype on 10% subset first; use Kaggle's 30 hrs/week free GPU | M3 |
 
 ---
 
 ## 9. Final Deliverables Checklist
 
-- [ ] Clean, reproducible data pipeline (Kaggle → splits)
-- [ ] `TextVectorization` + `Embedding` Sequential baseline model
-- [ ] At least 3 improved model variants with comparison table
-- [ ] TF‑IDF + Logistic Regression classical baseline
-- [ ] Test‑set metrics, confusion matrix, ROC curve, error analysis
-- [ ] Cross‑dataset generalization result
-- [ ] Data Card + Model Card (limitations & ethics)
-- [ ] Deployed Streamlit/Gradio demo
-- [ ] README with setup & usage instructions
-- [ ] Final report (each member writes their section) + presentation + demo video
+- [ ] Reproducible TweetEval (`emoji`) data pipeline + EDA notebook
+- [ ] TF‑IDF + Logistic Regression / SVM classical baseline
+- [ ] BiLSTM + GloVe scratch DL model
+- [ ] At least 2 fine-tuned Transformers (general-domain vs. social-domain)
+- [ ] Class-imbalance loss ablation (Standard CE vs. Weighted CE / Focal Loss)
+- [ ] Test-set Macro‑F1, Top‑1/Top‑3/Top‑5 Accuracy, 20×20 confusion matrix, & error analysis
+- [ ] Word-level explainability (LIME / Integrated Gradients)
+- [ ] Data Card + Model Card (including generational/cultural emoji bias)
+- [ ] Deployed Streamlit chat-style demo app
+- [ ] Final report, slides, and demo video
 
 ---
 
@@ -270,8 +240,8 @@ NLP-Fake-News-Detector/
 
 | Member | Role | Core Skill Learned |
 |---|---|---|
-| M1 | Data Engineer & EDA Lead | Data cleaning, leakage detection, EDA |
-| M2 | NLP Preprocessing Engineer | Tokenization, TextVectorization, tf.data, embeddings |
-| M3 | Model & Training Engineer | Keras model design, training, tuning |
-| M4 | Evaluation & Responsible AI Lead | Metrics, error analysis, explainability, ethics |
-| M5 | Deployment & Project Manager | MLOps basics, app building, CI, project management |
+| M1 | Data & EDA Lead | Text cleaning, class-imbalance analysis, stress-test curation |
+| M2 | NLP Preprocessing Engineer | Tokenization, GloVe alignment, PyTorch DataLoaders, sampling |
+| M3 | Model & Training Engineer | BiLSTM, Transformer fine-tuning, loss ablations, experiment tracking |
+| M4 | Evaluation & XAI Lead | Multi-class metrics (Top‑k, Macro‑F1), error analysis, LIME/IG, ethics |
+| M5 | Deployment & PM | MLOps/CI, inference optimization, Streamlit UI, project management |
