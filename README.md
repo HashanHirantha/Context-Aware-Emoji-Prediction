@@ -4,6 +4,8 @@ An NLP project by a 5-member team that analyzes sentence tone and context to rec
 
 See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the full 6-week roadmap, 5-member role split, architecture ladder, and contracts.
 
+Live progress tracker (member-wise task status): [.AI/IMPLEMENTATION_PLAN.md](.AI/IMPLEMENTATION_PLAN.md) · Context for AI assistants & new teammates: [.AI/PROJECT_CONTEXT.md](.AI/PROJECT_CONTEXT.md)
+
 ## Quick Setup
 
 ```powershell
