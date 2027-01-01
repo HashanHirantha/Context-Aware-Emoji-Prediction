@@ -1,4 +1,4 @@
-﻿# Datasets & embeddings (keep large binary files out of Git)
+# Datasets & embeddings (keep large binary files out of Git)
 data/raw/*
 data/processed/*
 embeddings/*
