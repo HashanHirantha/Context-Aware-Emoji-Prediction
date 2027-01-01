@@ -1,0 +1,151 @@
+id,category,prev_msg,text,label,emoji,acceptable_labels
+1,sarcasm_irony,,"Oh sure, I totally love waking up at 5am for a delayed flight",2,😂,2|14
+2,sarcasm_irony,,"Love how the Wi-Fi always dies five minutes before the submission deadline",2,😂,2|14
+3,sarcasm_irony,,"Yeah right, because my code always compiles on the very first try",2,😂,2|19
+4,sarcasm_irony,,"My favorite hobby is getting stuck in traffic for two hours on a Friday",2,😂,2|14
+5,sarcasm_irony,,"Nothing says relaxing weekend like three surprise assignments",2,😂,2|19
+6,sarcasm_irony,,"Amazing job everyone, we only broke production twice before lunch",2,😂,2|14
+7,sarcasm_irony,,"Don't worry, I definitely won't steal a bite of your fries when you look away",14,😉,14|19
+8,sarcasm_irony,,"Sure, I am totally going to sleep early tonight and not scroll till 2am",14,😉,14|19|2
+9,sarcasm_irony,,"I promise I was listening to every word of that three-hour meeting",14,😉,14|19
+10,sarcasm_irony,,"Oh you just happened to bring your gym bag to the photo shoot, got it",14,😉,14|19|6
+11,sarcasm_irony,,"Totally studying for finals right now and definitely not watching cat videos",19,😜,19|14|2
+12,sarcasm_irony,,"Oops I accidentally ordered dessert before dinner again, my bad",19,😜,19|14|2
+13,sarcasm_irony,,"Just a tiny bit obsessed with coffee, only on my fourth cup before noon",19,😜,19|2|14
+14,sarcasm_irony,,"Yes mom, eating cold pizza at midnight counts as a balanced meal",19,😜,19|2
+15,sarcasm_irony,,"Sure, acting like I knew the answer the entire time is a real skill",6,😎,6|14|19
+16,sarcasm_irony,,"Walking into a Monday exam on three hours of sleep like a true professional",6,😎,6|2|19
+17,sarcasm_irony,,"When you fix one bug by commenting out the whole feature, pure genius",6,😎,6|2|19
+18,sarcasm_irony,,"Oh look, another rainstorm right after I washed the car, classic",2,😂,2|12
+19,sarcasm_irony,,"Nothing beats paying ten dollars for iced water with three coffee beans in it",2,😂,2|14
+20,sarcasm_irony,,"Yeah I totally meant to trip over that step in front of the entire class",2,😂,2|19
+21,sarcasm_irony,,"Look at me being a responsible adult and paying one bill on time",7,✨,7|16|19
+22,sarcasm_irony,,"Five minutes of stretching and suddenly I feel like an Olympic athlete",16,😁,16|2|19
+23,sarcasm_irony,,"Sure, let's pretend we didn't just spend an hour deciding where to eat",14,😉,14|2
+24,sarcasm_irony,,"Well that plot twist was completely subtle, nobody saw it coming at all",14,😉,14|2
+25,sarcasm_irony,,"Oh you roasted him so hard he had to log off the group chat",4,🔥,4|2
+26,sarcasm_irony,,"Starting the group project the night before because diamonds form under pressure",4,🔥,4|2|6
+27,sarcasm_irony,,"Ten out of ten weather forecast, said sunny and now it's pouring",2,😂,2|12
+28,sarcasm_irony,,"Really feeling the holiday spirit while untangling five miles of broken lights",17,🎄,17|2
+29,sarcasm_irony,,"Love taking forty candid photos just to pretend the first one was effortless",18,📸,18|10|2
+30,sarcasm_irony,,"Definitely not taking a sneaky screenshot of that typo for future blackmail",14,😉,14|19|18
+31,negation,,"I cannot stop laughing at the voice note you just sent me",2,😂,2|16
+32,negation,,"Not a single cloud in the sky today, finally warm enough for the beach",12,☀,12|6
+33,negation,,"Not gonna lie, that new live performance was unreal from start to finish",4,🔥,4|15
+34,negation,,"I have never met anyone as genuinely kind and supportive as you",0,❤,0|3|5
+35,negation,,"No filter needed when the golden hour hits the hills like this",10,📷,10|18|1
+36,negation,,"You really cannot argue with that, every word he said was pure truth",15,💯,15
+37,negation,,"Don't tell anyone I saved you the last piece of chocolate cake",14,😉,14|19
+38,negation,,"I didn't think I would actually pass that brutal exam, grinning ear to ear",16,😁,16|5
+39,negation,,"It doesn't really feel like December until the tree lights go up",17,🎄,17|7
+40,negation,,"No stress, no alarms, just cruising down the coast with sunglasses on",6,😎,6|12
+41,negation,,"Nothing makes my day better than getting a sweet message from you",3,💕,3|0|5
+42,negation,,"I will never get tired of seeing how gorgeous this view is",1,😍,1|0|7
+43,negation,,"Don't forget to send me a goodnight text before you fall asleep",9,😘,9|0|3
+44,negation,,"No cap, I wouldn't trade my blue-and-white team jersey for anything",8,💙,8|15
+45,negation,,"Never underestimate how clean a fresh purple theme looks at night",13,💜,13|7
+46,negation,,"You don't need a studio when your phone flash nails the night portrait",18,📸,18|10
+47,negation,,"Not even the cold wind can ruin our Fourth of July fireworks tonight",11,🇺🇸,11|7
+48,negation,,"Nothing beats a calm morning walk when everything feels bright and fresh",7,✨,7|12|5
+49,negation,,"No worries at all, take your time and let me know whenever you're free",5,😊,5|0
+50,negation,,"Don't take life too seriously, sometimes you just gotta act goofy",19,😜,19|14
+51,negation,,"I can't believe how good this pasta tastes, I am completely obsessed",1,😍,1|4
+52,negation,,"There is no way I'm missing the summer pool party this weekend",12,☀,12|6
+53,negation,,"Nobody does hype concerts better than this band, the crowd went wild",4,🔥,4|16
+54,negation,,"Never doubted you for a second, you stayed true to your word",15,💯,15|5
+55,negation,,"I didn't even notice you snapping pictures until the flash went off",18,📸,18|10|2
+56,negation,,"No matter how busy life gets, I will always appreciate our friendship",3,💕,3|0|5
+57,negation,,"Not bad at all for my first time shooting portraits on a vintage lens",10,📷,10|18|6
+58,negation,,"Can't stop smiling after reading the birthday card you wrote for me",5,😊,5|0|16
+59,negation,,"Nothing compares to waking up early on Christmas morning with the family",17,🎄,17|0
+60,negation,,"Don't act surprised when I beat your high score tonight",14,😉,14|6|19
+61,modern_slang_chat,,"Bro that beat drop is straight heat, run it back right now",4,🔥,4|15
+62,modern_slang_chat,,"No cap, that is the realest advice I have heard all semester",15,💯,15
+63,modern_slang_chat,,"Lowkey obsessed with how clean and aesthetic my new desk setup looks",7,✨,7|1
+64,modern_slang_chat,,"This outfit is eating, hold up let me grab a quick fit check pic",18,📸,18|10|4
+65,modern_slang_chat,,"We actually locked in and crushed the entire final presentation",16,😁,16|4|6
+66,modern_slang_chat,,"Sending good vibes your way, hope your interview goes super smoothly",5,😊,5|7|0
+67,modern_slang_chat,,"Wait I am actually losing it, that meme caught me completely off guard",2,😂,2
+68,modern_slang_chat,,"Main character energy walking into campus in these new shades",6,😎,6|7
+69,modern_slang_chat,,"Bestie you literally carried my whole mood today, appreciate you loads",3,💕,3|0|5
+70,modern_slang_chat,,"Big facts, consistency always beats raw talent in the long run",15,💯,15|4
+71,modern_slang_chat,,"That iced matcha latte looks insanely good, drop the cafe name",1,😍,1|4
+72,modern_slang_chat,,"Catch me soaking up every bit of vitamin D by the pool all day",12,☀,12|6
+73,modern_slang_chat,,"POV you just upgraded your mirrorless lens and every shot looks crisp",10,📷,10|18
+74,modern_slang_chat,,"Blue squad showed up loud tonight, undefeated streak stays alive",8,💙,8|4
+75,modern_slang_chat,,"Purple heart gang drop in the chat if you stayed for the encore",13,💜,13|4
+76,modern_slang_chat,,"Catching flights to New York for Independence Day weekend, let's go",11,🇺🇸,11|6
+77,modern_slang_chat,,"Cozy vibes only, hot cocoa and tree decorating playlist is officially on",17,🎄,17|7
+78,modern_slang_chat,,"Text me when you get home safe okay, love you lots",0,❤,0|3|9
+79,modern_slang_chat,,"Thanks for picking up my coffee this morning, you're the sweetest",9,😘,9|0|3
+80,modern_slang_chat,,"Be honest, we both know I am the funnier sibling in this family",19,😜,19|14|2
+81,modern_slang_chat,,"Say less, I already reserved the best window table for us",14,😉,14|6
+82,modern_slang_chat,,"She understood the assignment, that chorus is stuck in my head nonstop",4,🔥,4|1
+83,modern_slang_chat,,"Soft launch of my weekend trip photos coming to the feed tonight",18,📸,18|10|7
+84,modern_slang_chat,,"Glow up season is officially here, feeling fresh and focused",7,✨,7|6|4
+85,modern_slang_chat,,"Honestly so grateful for a chill Sunday with zero deadlines",5,😊,5|0
+86,modern_slang_chat,,"That comeback win in the final ten seconds was pure cinema",4,🔥,4|16|15
+87,modern_slang_chat,,"Bro tried to act tough and immediately tripped on the sidewalk",2,😂,2
+88,modern_slang_chat,,"Whole squad looking sharp in matching jackets tonight",6,😎,6|4
+89,modern_slang_chat,,"You are literally my favorite human on this planet",0,❤,0|1|3
+90,modern_slang_chat,,"Just got the internship offer email, I am jumping around my room",16,😁,16|7|4
+91,near_synonym_disambiguation,,"I love my mom more than words can ever express, happy birthday",0,❤,0|3
+92,near_synonym_disambiguation,,"OMG look at that freshly baked strawberry cheesecake, my mouth is watering",1,😍,1|0
+93,near_synonym_disambiguation,,"You two are the cutest couple ever, wishing you endless happiness together",3,💕,3|0|1
+94,near_synonym_disambiguation,,"Bleed blue forever, proud of our ocean conservation volunteers today",8,💙,8|0
+95,near_synonym_disambiguation,,"Lavender flowers and purple sunset skies are my ultimate aesthetic",13,💜,13|7|1
+96,near_synonym_disambiguation,,"Sending you a huge hug and a kiss from across the miles, miss you",9,😘,9|0|3
+97,near_synonym_disambiguation,,"Shot on 35mm film with my classic Canon camera at dawn",10,📷,10|18
+98,near_synonym_disambiguation,,"Everyone smile on three, camera flash is ready for the party snapshot!",18,📸,18|10
+99,near_synonym_disambiguation,,"Thank you kindly for helping me carry those heavy boxes upstairs",5,😊,5|0
+100,near_synonym_disambiguation,,"I just got my driving license on the first attempt, super hyped!",16,😁,16|5|4
+101,near_synonym_disambiguation,,"I literally fell out of my chair laughing at that bloopers reel",2,😂,2|16
+102,near_synonym_disambiguation,,"Keep it between us, I already picked out your surprise gift",14,😉,14|19
+103,near_synonym_disambiguation,,"Making silly faces in the back of the group selfie as usual",19,😜,19|2|14
+104,near_synonym_disambiguation,,"Bright sunshine and clear blue skies all morning at the beach",12,☀,12|6
+105,near_synonym_disambiguation,,"Fairy lights twinkling across the garden make everything feel magical",7,✨,7|1
+106,near_synonym_disambiguation,,"That spicy grilled chicken wings recipe is blazing hot and delicious",4,🔥,4|1
+107,near_synonym_disambiguation,,"Cruising on vacation with cool shades and zero emails to answer",6,😎,6|12
+108,near_synonym_disambiguation,,"Red, white, and blue parade marching down Main Street this morning",11,🇺🇸,11
+109,near_synonym_disambiguation,,"Decorating the pine tree with gold ornaments and wrapping presents tonight",17,🎄,17|7
+110,near_synonym_disambiguation,,"Agree with every single point, keep it real and never fake it",15,💯,15
+111,near_synonym_disambiguation,,"Look at this adorable golden retriever puppy sleeping on the rug",1,😍,1|0|3
+112,near_synonym_disambiguation,,"Sweetest girls night out with my best friends, so much love",3,💕,3|0|9
+113,near_synonym_disambiguation,,"Team blue takes home the championship trophy after an intense final",8,💙,8|4|16
+114,near_synonym_disambiguation,,"Wearing purple today to show love and solidarity with the community",13,💜,13|0
+115,near_synonym_disambiguation,,"Photo credit to my talented brother for capturing this street scene",10,📷,10|18
+116,near_synonym_disambiguation,,"Red carpet paparazzi lights flashing nonstop outside the premiere",18,📸,18|10|7
+117,near_synonym_disambiguation,,"Grateful for another peaceful evening with good tea and a good book",5,😊,5|0|7
+118,near_synonym_disambiguation,,"Finally finished my thesis draft and hit submit, huge relief!",16,😁,16|5|4
+119,near_synonym_disambiguation,,"Goodnight sweetheart, call me as soon as your plane lands",9,😘,9|0
+120,near_synonym_disambiguation,,"Just teasing you, you know I only joke with my closest friends",19,😜,19|14
+121,multi_turn_ambiguous,"I just got accepted into my dream graduate program!","No way!!",16,😁,16|4|7
+122,multi_turn_ambiguous,"He tried to leap over the bench and landed straight in the bushes","No way!!",2,😂,2
+123,multi_turn_ambiguous,"Look at this oceanfront penthouse we booked for the weekend","Wait really?",1,😍,1|6|12
+124,multi_turn_ambiguous,"Did you actually eat the last slice of my birthday cake?","Wait really?",19,😜,19|14|2
+125,multi_turn_ambiguous,"Are you bringing your DSLR lens for the graduation portraits?","Already on it",10,📷,10|18|6
+126,multi_turn_ambiguous,"Make sure you get a candid flash shot when we cut the cake!","Already on it",18,📸,18|10|14
+127,multi_turn_ambiguous,"Did you finish putting the star on top of the holiday tree?","Finally!",17,🎄,17|7
+128,multi_turn_ambiguous,"The rain stopped and the sun just came out over the bay","Finally!",12,☀,12|5
+129,multi_turn_ambiguous,"Can I trust you not to spoil the surprise party tonight?","You know it",14,😉,14|6|15
+130,multi_turn_ambiguous,"Hard work and discipline always pay off in the end","You know it",15,💯,15|4
+131,multi_turn_ambiguous,"Just dropped the remix we spent three months mixing in the studio","Let's go!",4,🔥,4|16
+132,multi_turn_ambiguous,"Team USA just scored in overtime to take the gold medal!","Let's go!",11,🇺🇸,11|4|16
+133,multi_turn_ambiguous,"Thank you for driving me to the airport at 4 in the morning","Anytime!",5,😊,5|0
+134,multi_turn_ambiguous,"Thanks for always looking out for me, you're the best partner","Anytime!",0,❤,0|9|3
+135,multi_turn_ambiguous,"Remember to wear our blue team colors to the match tomorrow","Count me in",8,💙,8|6
+136,multi_turn_ambiguous,"Purple dress code for the charity gala this Saturday night","Count me in",13,💜,13|7
+137,multi_turn_ambiguous,"I handled the whole client pitch without breaking a sweat","Smooth.",6,😎,6|4
+138,multi_turn_ambiguous,"Look how neatly the glitter and fairy lights lit up the whole patio","So pretty!",7,✨,7|1
+139,multi_turn_ambiguous,"Miss you already, wish you were here for movie night","Same here",9,😘,9|0|3
+140,multi_turn_ambiguous,"Sending you lots of love before your big concert tonight","Thank you!",3,💕,3|0|5
+141,multi_turn_ambiguous,"Wait did you see the dog steal the entire burger off the grill?","I'm done",2,😂,2
+142,multi_turn_ambiguous,"Just finished decorating every single room with garlands and lights","Looks magical!",7,✨,7|17|1
+143,multi_turn_ambiguous,"Grab your sunglasses, we're heading to the beach in ten minutes","On my way!",6,😎,6|12
+144,multi_turn_ambiguous,"I baked fresh cinnamon rolls from scratch this morning","Save me one!",1,😍,1|5
+145,multi_turn_ambiguous,"Did you just tell the professor my Wi-Fi crashed when I overslept?","Maybe...",14,😉,14|19|2
+146,multi_turn_ambiguous,"Always stay humble and keep your promises no matter what","Straight facts",15,💯,15
+147,multi_turn_ambiguous,"Guess who got promoted to senior engineer today?","Congrats!!",16,😁,16|4|7
+148,multi_turn_ambiguous,"Are you really going to wear that silly neon hat to the bowling alley?","Watch me",19,😜,19|6|14
+149,multi_turn_ambiguous,"I packed the tripod and both portrait lenses for our sunrise hike","Perfect!",10,📷,10|12|18
+150,multi_turn_ambiguous,"Happy holidays from our whole family to yours!","Same to you!",17,🎄,17|0|5
