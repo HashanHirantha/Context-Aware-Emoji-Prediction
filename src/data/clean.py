@@ -22,6 +22,8 @@ PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 # Precompiled regex patterns for reproducible text normalization
 MENTION_RE = re.compile(r"@\w+")
 URL_RE = re.compile(r"https?://\S+|www\.\S+", flags=re.IGNORECASE)
+# Strip orphaned Unicode variation selectors (e.g. \ufe0f leaked from ❤/☀ in TweetEval) & zero-width chars
+INVISIBLE_UNICODE_RE = re.compile(r"[\ufe0e\ufe0f\u200b-\u200d\ufeff]")
 ELONGATED_LETTERS_RE = re.compile(r"([A-Za-z])\1{2,}")
 ELONGATED_PUNCT_RE = re.compile(r"([!?.])\1{3,}")
 WHITESPACE_RE = re.compile(r"\s+")
@@ -31,6 +33,7 @@ def clean_text(text: str) -> str:
     """Clean tweet/chat text while preserving punctuation, casing, and negation cues.
 
     - Unescapes HTML entities (&amp; -> &)
+    - Strips orphaned Unicode variation selectors (\ufe0f/\ufe0e) & zero-width chars (prevents leakage)
     - Normalizes @mentions -> @user and URLs -> http (matches twitter-roberta-base)
     - Collapses 3+ repeated letters to 2 ('sooooo' -> 'soo') and 4+ punctuation to 3
     - Normalizes whitespace
@@ -38,6 +41,7 @@ def clean_text(text: str) -> str:
     if not isinstance(text, str):
         return ""
     text = html.unescape(text)
+    text = INVISIBLE_UNICODE_RE.sub("", text)
     text = MENTION_RE.sub("@user", text)
     text = URL_RE.sub("http", text)
     text = ELONGATED_LETTERS_RE.sub(r"\1\1", text)
@@ -50,7 +54,10 @@ def clean_split(df: pd.DataFrame, deduplicate: bool = False) -> tuple[pd.DataFra
     """Clean a single split DataFrame and return (cleaned_df, stats)."""
     raw_count = len(df)
     out = df.copy()
-    out["text"] = out["text"].fillna("").astype(str).map(clean_text)
+    raw_str = out["text"].fillna("").astype(str)
+    vs16_leak_rows = int(raw_str.str.contains("\ufe0f", regex=False).sum())
+
+    out["text"] = raw_str.map(clean_text)
     out["label"] = out["label"].astype("int64")
 
     empty_mask = out["text"].str.len() == 0
@@ -68,6 +75,7 @@ def clean_split(df: pd.DataFrame, deduplicate: bool = False) -> tuple[pd.DataFra
 
     stats = {
         "raw_rows": raw_count,
+        "vs16_leak_rows_cleaned": vs16_leak_rows,
         "empty_dropped": empty_dropped,
         "exact_duplicates_dropped": exact_dups_dropped,
         "conflicting_label_texts": conflicting_texts,
